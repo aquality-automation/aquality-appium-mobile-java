@@ -9,7 +9,7 @@ jobs:
   displayName: Analyse code with SonarQube
 
   steps:
-    - task: SonarCloudPrepare@3
+    - task: SonarCloudPrepare@5
       displayName: 'Prepare SonarCloud analysis'
       inputs:
         SonarCloud: 'SonarCloud'
@@ -32,13 +32,13 @@ jobs:
         effectivePomSkip: false
         sonarQubeRunAnalysis: false
 
-    - task: SonarCloudAnalyze@3
+    - task: SonarCloudAnalyze@5
       inputs:
         jdkversion: 'JAVA_HOME_21_X64'
       displayName: 'Run SonarCloud code analysis'
       continueOnError: true
 
-    - task: SonarCloudPublish@3
+    - task: SonarCloudPublish@5
       displayName: 'Publish SonarCloud quality gate results'
       inputs:
         pollingTimeoutSec: '300'
@@ -56,9 +56,15 @@ jobs:
 
   variables:
     ANDROID_EMU_NAME: test
-    ANDROID_SDK_ID: system-images;android-29;google_apis_playstore;x86_64
+    ANDROID_SDK_ID: system-images;android-30;google_apis_playstore;x86_64
 
   steps:
+    - task: UseNode@1
+      displayName: 'Install Node.js'
+      inputs:
+        versionSource: 'spec'
+        version: '24.x'
+
     - task: CmdLine@2
       displayName: 'Configure Appium and Android SDK'
       timeoutInMinutes: 15
@@ -80,7 +86,7 @@ jobs:
           $ANDROID_HOME/emulator/emulator -list-avds
 
           echo "Starting emulator"
-          nohup $ANDROID_HOME/emulator/emulator -avd "$(ANDROID_EMU_NAME)" -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > /dev/null 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd "$(ANDROID_EMU_NAME)" -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -no-window -camera-back none -verbose > /dev/null 2>&1 &
           $ANDROID_HOME/platform-tools/adb wait-for-device
           for i in {1..300}; do
             $ANDROID_HOME/platform-tools/adb shell pm list packages >/dev/null 2>&1 && break
@@ -94,7 +100,7 @@ jobs:
           echo "Emulator started"
 
           echo "Installing Appium"
-          npm install -g appium@3
+          npm install -g appium@4
           ln -fs /usr/local/lib/node_modules/appium/build/lib/main.js /usr/local/bin/appium
           chmod +x /usr/local/bin/appium
           export PATH=$PATH:/usr/local/bin/appium
@@ -102,17 +108,12 @@ jobs:
           echo "Appium installed"
 
           echo "Installing UIA2 driver"
-          appium driver install uiautomator2@6
+          appium driver install uiautomator2
           appium driver list
           echo "UIA2 driver installed"
 
-          echo "Installing and Running Appium doctor"
-          npm install -g request@2.34.0
-          npm install @appium/doctor -g
-          ln -fs /usr/local/lib/node_modules/appium-doctor/appium-doctor.js /usr/local/bin/appium-doctor
-          chmod +x /usr/local/bin/appium-doctor
-          export PATH=$PATH:/usr/local/bin/appium-doctor
-          appium-doctor
+          echo "Running Appium doctor"
+          appium driver doctor uiautomator2
           echo "Appium doctor installed and executed"
 
           #sudo xcode-select -s /Applications/Xcode_$(XCODE_VERSION).app/Contents/Developer
@@ -122,7 +123,7 @@ jobs:
       displayName: 'Start Appium server'
       inputs:
         script: |
-          appium --allow-insecure uiautomator2:chromedriver_autodownload --base-path /wd/hub &
+          appium --allow-insecure uiautomator2:chromedriver_autodownload &
           echo "Appium server started"
       condition: eq(variables['isRemote'], 'true')
 

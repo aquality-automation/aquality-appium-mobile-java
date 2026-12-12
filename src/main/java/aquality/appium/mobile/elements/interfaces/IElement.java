@@ -4,9 +4,12 @@ import aquality.appium.mobile.elements.Attributes;
 import aquality.appium.mobile.elements.ElementType;
 import aquality.appium.mobile.elements.actions.IElementTouchActions;
 import aquality.selenium.core.elements.ElementState;
+import io.appium.java_client.remote.AppiumWebElement;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.Point;
+
+import java.time.Duration;
 
 public interface IElement extends aquality.selenium.core.elements.interfaces.IElement {
 
@@ -89,4 +92,33 @@ public interface IElement extends aquality.selenium.core.elements.interfaces.IEl
      * @return The instance of the {@link org.openqa.selenium.Point}
      */
     Point getCenter();
+
+    /**
+     * Gets current AppiumWebElement by specified {@link #getLocator()}
+     * Default timeout is provided in {@link aquality.selenium.core.configurations.ITimeoutConfiguration}
+     * {@link org.openqa.selenium.NoSuchElementException} throws if element not found
+     *
+     * @return instance of {@link AppiumWebElement} if found.
+     */
+    default AppiumWebElement getElement() {
+        return getElement(null);
+    }
+
+    /**
+     * Gets current AppiumWebElement by specified {@link #getLocator()}
+     * {@link org.openqa.selenium.NoSuchElementException} throws if element not found
+     *
+     * @param timeout Timeout for waiting
+     * @return instance of {@link AppiumWebElement} if found.
+     */
+    AppiumWebElement getElement(Duration timeout);
+
+    /**
+     * Gets the value of the specified attribute, using the GetAttribute or getDomProperty method of AppiumElement.
+     *
+     * @param attr Attribute (property) name
+     * @return Attribute (property) value
+     */
+    String getAttribute(String attr);
+
 }

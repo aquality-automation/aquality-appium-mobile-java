@@ -14,7 +14,10 @@ import aquality.selenium.core.localization.ILocalizedLogger;
 import aquality.selenium.core.utilities.IElementActionRetrier;
 import aquality.selenium.core.visualization.IImageComparator;
 import aquality.selenium.core.waitings.IConditionalWait;
+import io.appium.java_client.remote.AppiumWebElement;
 import org.openqa.selenium.*;
+
+import java.time.Duration;
 
 /**
  * Abstract class, describing wrapper of Appium element.
@@ -101,5 +104,22 @@ public abstract class Element extends aquality.selenium.core.elements.Element im
                 upperLeft.getY() + dimensions.getHeight() / 2);
         logElementAction("loc.center.value", center.getX(), center.getY());
         return center;
+    }
+
+    @Override
+    public AppiumWebElement getElement(Duration timeout) {
+        return (AppiumWebElement) super.getElement(timeout);
+    }
+
+    @Override
+    public String getAttribute(String attr) {
+        logElementAction("loc.el.getattr", attr);
+        String value = doWithRetry(() -> {
+            AppiumWebElement element = getElement();
+            String attribute = element.getAttribute(attr);
+            return attribute == null ? element.getDomProperty(attr) : attribute;
+        });
+        logElementAction("loc.el.attr.value", attr, value);
+        return value;
     }
 }
