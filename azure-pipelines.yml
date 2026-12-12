@@ -2,7 +2,7 @@ trigger:
   - master
 
 pool:
-  vmImage: 'macOS-14'
+  vmImage: 'macOS-15'
 
 jobs:
 - job: sonar
