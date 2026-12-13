@@ -1,7 +1,7 @@
 {
   "platformName": "android",
   "isRemote": false,
-  "remoteConnectionUrl": "http://127.0.0.1:4723/wd/hub",
+  "remoteConnectionUrl": "http://127.0.0.1:4723",
   "screensLocation": "integration",
   "driverSettings": {
     "android": {
@@ -11,7 +11,6 @@
         "platformName": "Android",
         "automationName": "UIAutomator2",
         "chromeOptions": {
-          "w3c": false
         },
         "uiautomator2ServerInstallTimeout": 30000,
         "adbExecTimeout": 30000,

@@ -15,7 +15,12 @@ Most of performed methods are logged using LOG4J, so you can easily see a histor
 
 We use interfaces where is possible, so you can implement your own version of target interface with no need to rewrite other classes. 
 
-> ### Breaking news!
+> ### Breaking Change
+> > Starting from version 9.0.0 (Appium java-client v.11.1.0),
+`IElement.getAttribute(String)` continues to be available, but its implementation now reads the corresponding element attribute via `getAttribute` first, and if it returns null it falls back to read property through Appium's `getDomProperty` API.
+> This is required to preserve expected values for mobile elements in the web sessions with the updated Appium client.
+> Please review custom element implementations and tests that depend on the distinction between HTML attributes and DOM/mobile element properties.
+> 
 > Starting from v5.0.0 onwards, this package requires Java 11 or higher, as Selenium and Appium have stopped support of Java 8.
 > The last version available for Java 8 is [v4.1.1](https://github.com/aquality-automation/aquality-appium-mobile-java/releases/tag/v4.1.1)
 
@@ -31,7 +36,7 @@ Alternatively, you can follow the steps below:
 <dependency>
     <groupId>com.github.aquality-automation</groupId>
     <artifactId>aquality-appium-mobile</artifactId>
-    <version>5.0.x</version>
+    <version>9.x.x</version>
 </dependency>
 ```
 
@@ -43,20 +48,23 @@ Alternatively, you can follow the steps below:
 If the parameter `isRemote` in your settings.json is set to `false`, this means that AppiumDriverLocalService would be used to set up Appium server using Node.js. This option requires specific version of node.js to be preinstalled on your machine (Please read more [here](http://appium.io/docs/en/contributing-to-appium/appium-from-source/#nodejs) )
 
 > Note:
-After migration to Appium v.8, we started using Appium server v.2 in our [azure-pipelines](azure-pipelines.yml). 
-> It has some breaking changes, described [here](https://github.com/appium/java-client/blob/master/docs/v7-to-v8-migration-guide.md).
+After migration to Appium v.11.1.0, we started using Appium server v.4 in our [azure-pipelines](azure-pipelines.yml). 
+>  It has some breaking changes, described [here](https://appium.io/docs/en/v4/guides/migrating-3-to-4/) and on sibling pages, depending on your previous version.
+> Also please check out Appium java-client migration guides e.g. https://github.com/appium/java-client/blob/master/docs/v10-to-v11-migration-guide.md
 > In particular:
-> 1. Please install required driver manually:
+> 0. Node.js v.22.22+ is required to run Appium server v.4, so please ensure that you have it installed on your machine. The required range is ^22.22.2 || ^24.15.0 || >=26.0.0.
+>
+> 1. Please remove old appium if you had it installed. Install required drivers manually:
 > ```yaml
-> npm install -g appium@next
+> npm install -g appium
 > appium driver install uiautomator2
 > ```
-> 2. As soon as we continue to use "remoteConnectionUrl": "http://127.0.0.1:4723/wd/hub" in our [settings.json](./src/main/resources/settings.json), we need to specify the `--base-path` when starting Appium server:
+> 2. To start Appium server:
 > ```yaml
-> appium --allow-insecure chromedriver_autodownload --base-path /wd/hub &
+> appium --allow-insecure uiautomator2:chromedriver_autodownload
 > ```
 >
-> 3. We also recommend disabling element caching and w3c in chromeOptions when you run Android Chrome session. Take a look at example here: [settings.androidwebsession.json](./src/test/resources/settings.androidwebsession.json).
+> 3. We also recommend disabling element caching when you run Android Chrome session. Take a look at example here: [settings.androidwebsession.json](./src/test/resources/settings.androidwebsession.json).
 
 
 4. (optional) Launch an application directly by calling `AqualityServices.getApplication();`. 
